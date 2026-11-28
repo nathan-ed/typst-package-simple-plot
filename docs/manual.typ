@@ -89,7 +89,7 @@
   #v(1cm)
   #text(size: 11pt)[
     A lightweight library for creating elegant mathematical plots\
-    Version 0.9.1\
+    Version 1.1.1\
     Nathan Scheinmann
   ]
 ]
@@ -1199,7 +1199,7 @@ Place a text annotation at a data-coordinate position:
 #plot(
   xmin: -3, xmax: 3, ymin: -2, ymax: 4,
   (fn: x => x * x - 1, stroke: blue + 1.5pt),
-  note([$f(x) = x^2 - 1$], pos: (1.5, 2.5), anchor: "west", size: 9pt),
+  note([$f(x) = x^2 - 1$], (1.5, 2.5), anchor: "west", size: 9pt),
 )
 ```
 
