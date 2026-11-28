@@ -528,6 +528,7 @@ MIT License — see LICENSE file for details.
 - **`tangent-line`** — the tangent `y = slope · (x − x0) + y0` on `[x0 − left, x0 + right]`, with `left: 0` / `right: 0` for half-tangents and a `dashed` switch. Cut at the plot edges, redrawn by `zoom`. Contributed by [@amjmeyer](https://github.com/amjmeyer) in [#16](https://github.com/nathan-ed/typst-package-simple-plot/pull/16), following [#13](https://github.com/nathan-ed/typst-package-simple-plot/issues/13)
 
 #### Fixed
+- **Declared minimum Typst version.** `typst.toml` still said 0.13 while the CeTZ 0.5.3 dependency (since 1.1.1) requires Typst 0.15: on 0.13 or 0.14 the import failed inside CeTZ. It now declares 0.15.0.
 - **Manual: title page and `note()` example** ([#18](https://github.com/nathan-ed/typst-package-simple-plot/issues/18)) — the title page still read "Version 0.9.1", and the text-annotation example passed the position as `pos:`, which `note()` does not accept (it is the second positional argument).
 
 ### [1.1.1] - 2026-11-10
