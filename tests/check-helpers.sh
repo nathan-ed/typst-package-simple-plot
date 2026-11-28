@@ -10,7 +10,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 status=0
 
-for f in tests/hermite-spline.typ tests/tangent-line.typ; do
+for f in tests/hermite-spline.typ tests/tangent-line.typ tests/origin-label-offsets.typ; do
   if typst compile "$f" "$tmp/out.pdf" --root . 2>"$tmp/err"; then
     echo "ok    $f"
   else
@@ -40,6 +40,8 @@ expect_error 'hermite-spline(((0, 0, 1), (1, 1, 0)), samples: 0)' "samples must 
 expect_error 'tangent-line(1, 1, 2, left: -0.5)' "left and right must be >= 0, got -0.5 and 0.5"
 expect_error 'tangent-line(1, 1, 2, left: 0, right: 0)' "left and right cannot both be 0"
 expect_error 'tangent-line(1, 1, "2")' "slope must be a number, got \"2\""
+expect_error 'origin-label: 1' 'origin-label must be auto, none, a string or content'
+expect_error 'xtick-label-offset: "3mm"' 'xtick-label-offset must be a number (cm) or a length'
 
 # Pixel check: the spline rises above ymax between x = 1.3 and x = 2.4.
 # Cut at the edge, it leaves only steep strokes in the top band of the plot;

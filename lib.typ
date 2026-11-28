@@ -20,7 +20,8 @@
   "xtick-labels", "ytick-labels", "xtick-label-step", "ytick-label-step",
   "show-grid", "minor-grid-step", "grid-label-break", "unit-label-only",
   "axis-x-pos", "axis-y-pos", "axis-x-extend", "axis-y-extend",
-  "show-origin", "origin-label-offset", "origin-label-anchor",
+  "xtick-label-offset", "ytick-label-offset",
+  "show-origin", "origin-label", "origin-label-offset", "origin-label-anchor",
   "origin-leader", "origin-leader-stroke", "origin-leader-gap",
   "origin-leader-end-gap",
   "tick-label-size", "axis-label-size", "label-bg", "tick-label-bg",
@@ -643,6 +644,10 @@
 /// - ytick-labels (auto, none, array): Custom Y tick labels (none = no labels)
 /// - xtick-label-step (auto, int): Show X tick label every N ticks (e.g., 5 = labels at 0,5,10...)
 /// - ytick-label-step (auto, int): Show Y tick label every N ticks (e.g., 5 = labels at 0,5,10...)
+/// - xtick-label-offset (auto, float, length): Gap between the end of an x tick and its
+///   label, in cm or as a length (default: 0.15)
+/// - ytick-label-offset (auto, float, length): Gap between the end of a y tick and its
+///   label, in cm or as a length (default: 0.15)
 /// - show-grid (auto, bool, str): Grid display ("major", "minor", "both", true, false)
 /// - minor-grid-step (auto, int): Minor grid subdivisions per major tick (default: 5)
 /// - grid-label-break (auto, bool): Break grid lines around tick labels (default: true)
@@ -655,6 +660,8 @@
 /// - axis-y-extend (auto, length, float, array): Y-axis extension beyond the plot,
 ///   value or (bottom, top) — same conventions as axis-x-extend
 /// - show-origin (auto, bool): Show "0" label at origin (default: true)
+/// - origin-label (auto, none, str, content): Text of the origin label (default: "0"),
+///   e.g. `$O$`; `none` hides it like `show-origin: false`
 /// - origin-label-offset (auto, array): Origin label offset from (0,0) in cm (default: (-0.11, -0.11))
 /// - origin-label-anchor (auto, str): Origin label anchor (default: "north-east")
 /// - origin-leader (auto, bool): Draw a subtle leader from origin label toward (0,0) (default: true)
@@ -707,6 +714,8 @@
   ytick-labels: auto,
   xtick-label-step: auto,
   ytick-label-step: auto,
+  xtick-label-offset: auto,
+  ytick-label-offset: auto,
   show-grid: auto,
   minor-grid-step: auto,
   grid-label-break: auto,
@@ -716,6 +725,7 @@
   axis-x-extend: auto,
   axis-y-extend: auto,
   show-origin: auto,
+  origin-label: auto,
   origin-label-offset: auto,
   origin-label-anchor: auto,
   origin-leader: auto,
@@ -783,6 +793,13 @@
   let axis-x-extend = resolve(axis-x-extend, "axis-x-extend", (0pt, 0.3cm))
   let axis-y-extend = resolve(axis-y-extend, "axis-y-extend", (0pt, 0.3cm))
   let show-origin = resolve(show-origin, "show-origin", true)
+  let origin-label = resolve(origin-label, "origin-label", auto)
+  assert(origin-label == auto or origin-label == none or type(origin-label) in (str, content),
+    message: "plot: origin-label must be auto, none, a string or content, got " + repr(origin-label))
+  // none hides the label, like show-origin: false
+  let show-origin = show-origin and origin-label != none
+  let xtick-label-offset = resolve(xtick-label-offset, "xtick-label-offset", auto)
+  let ytick-label-offset = resolve(ytick-label-offset, "ytick-label-offset", auto)
   let origin-label-offset = resolve(origin-label-offset, "origin-label-offset", auto)
   let origin-label-anchor = resolve(origin-label-anchor, "origin-label-anchor", auto)
   let origin-leader = resolve(origin-leader, "origin-leader", auto)
@@ -833,6 +850,16 @@
   if origin-label-anchor != auto {
     s.origin.label-anchor = origin-label-anchor
   }
+  // Gap between a tick and its label, in canvas units (cm). A length may be
+  // relative to the font (0.5em): it is resolved here, inside the context.
+  let tick-gap(v, name) = {
+    if v == auto { return auto }
+    assert(type(v) in (int, float, length),
+      message: "plot: " + name + " must be a number (cm) or a length, got " + repr(v))
+    if type(v) == length { v.to-absolute().cm() } else { float(v) }
+  }
+  let xtick-label-offset = tick-gap(xtick-label-offset, "xtick-label-offset")
+  let ytick-label-offset = tick-gap(ytick-label-offset, "ytick-label-offset")
   if origin-leader != auto {
     s.origin.leader = origin-leader
   }
@@ -1013,7 +1040,8 @@
 
     // Tick and label dimensions (already unitless floats)
     let tick-len = s.ticks.length
-    let label-offset = s.ticks.label-offset
+    let x-label-offset = if xtick-label-offset == auto { s.ticks.label-offset } else { xtick-label-offset }
+    let y-label-offset = if ytick-label-offset == auto { s.ticks.label-offset } else { ytick-label-offset }
 
     // Helper: check if a tick value should have a label displayed
     let x-has-label(x) = {
@@ -1075,6 +1103,15 @@
     // hiding below, and the automatic function-label placement.
     let est-char-w = 0.17
     let est-char-h = 0.30
+    // The origin label: its text, and the width its box is estimated at
+    // (one digit for the default "0").
+    let origin-text = if origin-label == auto { [0] } else { origin-label }
+    let origin-w = if origin-label == auto { est-char-w } else if type(origin-label) == str {
+      calc.max(1, origin-label.clusters().len()) * est-char-w
+    } else {
+      calc.max(est-char-w,
+        measure(apply-font(text(size: s.ticks.label-size, origin-label))).width.cm())
+    }
     let est-width(val) = {
       let t = format-number(val)
       if val < 0 { 0.10 + (t.len() - 1) * est-char-w } else { t.len() * est-char-w }
@@ -1102,13 +1139,13 @@
     }
     let x-tick-label-box(x) = {
       let (cx, cy) = to-canvas(x, x-axis-y)
-      let top = cy - tick-len - label-offset
+      let top = cy - tick-len - x-label-offset
       let w = est-width(x)
       (cx - w / 2, top - est-char-h, cx + w / 2, top)
     }
     let y-tick-label-box(y) = {
       let (cx, cy) = to-canvas(y-axis-x, y)
-      let right = cx - tick-len - label-offset
+      let right = cx - tick-len - y-label-offset
       let w = est-width(y)
       (right - w, cy - est-char-h / 2, right, cy + est-char-h / 2)
     }
@@ -1119,9 +1156,9 @@
       let (ox, oy) = to-canvas(0, 0)
       let x = ox + dx0
       let y = oy + dy0
-      let left = if anchor in ("north-east", "south-east") { x - est-char-w } else { x }
+      let left = if anchor in ("north-east", "south-east") { x - origin-w } else { x }
       let bottom = if anchor in ("north-east", "north-west") { y - est-char-h } else { y }
-      (left, bottom, left + est-char-w, bottom + est-char-h)
+      (left, bottom, left + origin-w, bottom + est-char-h)
     }
 
     // ── Pre-sampled curve polylines ────────────────────────────────────────
@@ -1253,6 +1290,20 @@
     // explicitly by the caller is never second-guessed.
     let origin-dx = s.origin.label-offset.at(0)
     let origin-dy = s.origin.label-offset.at(1)
+    // A tick-label gap set by the caller moves the origin label by as much,
+    // so it stays level with the other labels rather than hugging the axes
+    // (or floating off them). An explicit origin-label-offset is kept as is.
+    if origin-label-offset == auto {
+      let default-gap = s.ticks.label-offset
+      if ytick-label-offset != auto {
+        let d = calc.max(0.03, calc.abs(origin-dx) + ytick-label-offset - default-gap)
+        origin-dx = if origin-dx < 0 { -d } else { d }
+      }
+      if xtick-label-offset != auto {
+        let d = calc.max(0.03, calc.abs(origin-dy) + xtick-label-offset - default-gap)
+        origin-dy = if origin-dy < 0 { -d } else { d }
+      }
+    }
     let origin-anchor = s.origin.label-anchor
     if (show-origin and hide-crossed-tick-labels and fn-obstacle-segs.len() > 0
         and origin-label-offset == auto and origin-label-anchor == auto
@@ -1441,7 +1492,7 @@
           let w = if custom == auto { none } else { custom-width(custom) }
           let text-width = if w == none { calc-text-width(x) } else { w }
           let anchor-x = cx
-          let anchor-y = y-ax-canvas - tick-len - label-offset
+          let anchor-y = y-ax-canvas - tick-len - x-label-offset
 
           x-break-zones.push((
             anchor-x - text-width / 2 - pad-x,
@@ -1461,7 +1512,7 @@
           let cy = (y - ymin) * y-scale
           let w = if custom == auto { none } else { custom-width(custom) }
           let text-width = if w == none { calc-text-width(y) } else { w }
-          let anchor-x = x-ax-canvas - tick-len - label-offset
+          let anchor-x = x-ax-canvas - tick-len - y-label-offset
           let anchor-y = cy
 
           y-break-zones.push((
@@ -1710,6 +1761,11 @@
       // drop y tick labels that would collide with them near the origin when
       // both axes are internal and scales are tight.
       let x-label-boxes = ()
+      // True when a custom origin label is drawn over box `b`. The default
+      // "0" is one digit wide and placed clear of its neighbours already.
+      let origin-shown = (show-origin and not origin-hidden
+        and calc.abs(x-axis-y) < 0.0001 and calc.abs(y-axis-x) < 0.0001)
+      let origin-covers(b) = origin-label != auto and origin-shown and boxes-overlap(origin-label-box(), b)
       if xtick-labels == auto {
         for x in x-ticks.ticks {
           if calc.abs(x - xmax) < 0.0001 and not xmax-on-tick { continue }
@@ -1744,6 +1800,8 @@
         }
         // Hidden: label box is crossed by a plotted curve.
         if is-hidden-x(x) { show-this-label = false }
+        // A custom origin label wider than a digit can cover a neighbour.
+        if show-this-label and origin-covers(x-tick-label-box(x)) { show-this-label = false }
         if show-this-label and xtick-labels != none {
           let label = if xtick-labels == auto { format-number(x) }
                       else if i < xtick-labels.len() { xtick-labels.at(i) }
@@ -1751,7 +1809,7 @@
           let render-label = if type(label) == content { true }
                              else { label != "" and label != "0" }
           if render-label {
-            content((cx, cy - tick-len - label-offset),
+            content((cx, cy - tick-len - x-label-offset),
                     tick-text(label, crossed: label-crossed(x-tick-label-box(x))),
                     anchor: "north")
           }
@@ -1778,6 +1836,7 @@
         }
         // Hidden: label box is crossed by a plotted curve.
         if is-hidden-y(y) { show-this-label = false }
+        if show-this-label and origin-covers(y-tick-label-box(y)) { show-this-label = false }
         if show-this-label and ytick-labels != none {
           let label = if ytick-labels == auto { format-number(y) }
                       else if i < ytick-labels.len() { ytick-labels.at(i) }
@@ -1788,14 +1847,14 @@
             // Skip a y label whose estimated box would collide with an x tick
             // label (happens near the origin with tight scales and centered axes).
             let w = est-width(y)
-            let (x1, x2b) = (cx - tick-len - label-offset - w, cx - tick-len - label-offset)
+            let (x1, x2b) = (cx - tick-len - y-label-offset - w, cx - tick-len - y-label-offset)
             let (yb1, yb2) = (cy - est-char-h / 2, cy + est-char-h / 2)
             let collides = ytick-labels == auto and x-label-boxes.any(b => {
               let (bx1, bx2, by1, by2) = b
               x1 < bx2 and x2b > bx1 and yb1 < by2 and yb2 > by1
             })
             if not collides {
-              content((cx - tick-len - label-offset, cy),
+              content((cx - tick-len - y-label-offset, cy),
                       tick-text(label, crossed: label-crossed(y-tick-label-box(y))),
                       anchor: "east")
             }
@@ -1820,7 +1879,7 @@
             )
           }
         }
-        content(label-pos, tick-text([0], crossed: label-crossed(origin-label-box())),
+        content(label-pos, tick-text(origin-text, crossed: label-crossed(origin-label-box())),
                 anchor: origin-anchor)
       }
 

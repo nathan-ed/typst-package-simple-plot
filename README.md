@@ -236,6 +236,22 @@ Control the placement of function labels using `label-pos` and `label-side`:
 | `dashed` | `false` | `true` for a dashed line, or any dash pattern (`"dotted"`, …) |
 | `label`, `label-pos`, `label-anchor` | `none`, `0.8`, `auto` | as for function series |
 
+## Origin Label and Tick Label Gaps
+
+*Unreleased: available from the next version.* `origin-label` writes something else than "0" at the origin, such as the letter O of the frame $(O; I, J)$. `xtick-label-offset` and `ytick-label-offset` set the gap between the ticks and their values, in cm or as a length; the origin label follows, so it stays level with the other values.
+
+```typst
+#plot(
+  xmin: -3, xmax: 3, ymin: -3, ymax: 3,
+  origin-label: $O$,
+  xtick-label-offset: 0.05,   // values closer to the x-axis (default 0.15 cm)
+  ytick-label-offset: 1mm,
+  (fn: x => 0.5 * x + 1, stroke: blue + 1.2pt),
+)
+```
+
+A wider origin label (`"O(0;0)"`) hides a tick value it would cover. `set-plot-defaults` accepts all three keys.
+
 ## Parameters Reference
 
 ### Plot Parameters
@@ -255,6 +271,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 | `axis-x-extend` | length/float/array | (0pt, 0.3cm) | Extend X-axis beyond the grid: value or `(left, right)`. Lengths are absolute; bare numbers are data units (legacy) |
 | `axis-y-extend` | length/float/array | (0pt, 0.3cm) | Extend Y-axis beyond the grid: value or `(bottom, top)`. Lengths are absolute; bare numbers are data units (legacy) |
 | `show-origin` | bool | true | Show "0" label at origin |
+| `origin-label` | auto/none/str/content | auto | *Unreleased.* Text of the origin label instead of "0", e.g. `$O$`; `none` hides it like `show-origin: false` |
 | `origin-label-offset` | array | (-0.11, -0.11) | Origin "0" label offset from (0,0) in cm |
 | `origin-label-anchor` | str | "north-east" | Origin "0" label anchor |
 | `origin-leader` | bool | true | Draw a subtle leader line from the origin label toward (0,0) |
@@ -295,6 +312,7 @@ them clear of the tick numbers (which sit below / left of the axis).
 | `xtick`, `ytick` | auto/none/array | auto | Tick positions |
 | `xtick-step`, `ytick-step` | auto/float | 1 | Step between ticks |
 | `xtick-label-step`, `ytick-label-step` | int | 1 | Show label every N ticks |
+| `xtick-label-offset`, `ytick-label-offset` | auto/float/length | 0.15 | *Unreleased.* Gap between the end of a tick and its label, in cm or as a length (`1mm`, `0.3em`); the origin label moves by as much |
 | `xtick-labels`, `ytick-labels` | auto/array | auto | Custom tick labels |
 
 ### Function Specification
@@ -524,6 +542,8 @@ MIT License — see LICENSE file for details.
 ### [Unreleased]
 
 #### Added
+- **`origin-label`** ([#19](https://github.com/nathan-ed/typst-package-simple-plot/issues/19)) — any text or content at the origin instead of "0" (`$O$`, `"O"`); `none` hides it. Its estimated box follows its width, for the grid gaps, the curve-crossing test and the neighbouring tick values it would cover
+- **`xtick-label-offset`, `ytick-label-offset`** ([#19](https://github.com/nathan-ed/typst-package-simple-plot/issues/19)) — the gap between the ticks and their values on each axis, in cm or as a length, without going through `style: (ticks: (label-offset: ...))`. The origin label moves by as much unless `origin-label-offset` places it. Default output unchanged
 - **`hermite-spline`** — a smooth curve through support points `(x, y, dy/dx)` by cubic Hermite interpolation, for "sketch the curve from its values and derivatives" exercises. It is a function series on `[first x, last x]`, so it is clipped at the plot edges, redrawn by `zoom` and labelled automatically. Contributed by [@amjmeyer](https://github.com/amjmeyer) in [#15](https://github.com/nathan-ed/typst-package-simple-plot/pull/15), following [#13](https://github.com/nathan-ed/typst-package-simple-plot/issues/13)
 - **`tangent-line`** — the tangent `y = slope · (x − x0) + y0` on `[x0 − left, x0 + right]`, with `left: 0` / `right: 0` for half-tangents and a `dashed` switch. Cut at the plot edges, redrawn by `zoom`. Contributed by [@amjmeyer](https://github.com/amjmeyer) in [#16](https://github.com/nathan-ed/typst-package-simple-plot/pull/16), following [#13](https://github.com/nathan-ed/typst-package-simple-plot/issues/13)
 
