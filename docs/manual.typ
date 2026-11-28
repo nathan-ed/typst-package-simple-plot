@@ -1,4 +1,4 @@
-#import "@preview/simple-plot:1.1.1": plot, plot-fn, plot-rational, limit-schema, schema-lim, scatter, data, line-plot, func-plot, parametric, fill-closed, fill-area, area-between, riemann-sum, note, vline, hline, volume-of-revolution, solid-of-revolution, zoom, set-plot-defaults, reset-plot-defaults
+#import "@preview/simple-plot:1.2.0": plot, plot-fn, plot-rational, limit-schema, schema-lim, scatter, data, line-plot, func-plot, parametric, fill-closed, fill-area, area-between, riemann-sum, note, vline, hline, volume-of-revolution, solid-of-revolution, zoom, hermite-spline, tangent-line, set-plot-defaults, reset-plot-defaults
 
 // =============================================================================
 // DOCUMENT SETUP
@@ -89,7 +89,7 @@
   #v(1cm)
   #text(size: 11pt)[
     A lightweight library for creating elegant mathematical plots\
-    Version 1.1.1\
+    Version 1.2.0\
     Nathan Scheinmann
   ]
 ]
@@ -136,7 +136,7 @@
 Import the package in your Typst document:
 
 ```typst
-#import "@preview/simple-plot:1.1.1": plot
+#import "@preview/simple-plot:1.2.0": plot
 ```
 
 == Quick Start
@@ -702,6 +702,42 @@ Control the "0" label at the origin:
   ]
 )
 
+== Origin Label and Tick Label Gaps
+
+`origin-label` writes something else than "0" at the origin, such as the letter
+$O$ of the frame $(O; I, J)$; `none` hides it. `xtick-label-offset` and
+`ytick-label-offset` set the gap between the ticks and their values, in cm or as
+a length (default 0.15 cm). The origin label moves by as much, so it stays level
+with the other values, unless `origin-label-offset` places it.
+
+#example(
+  [```typst
+#plot(
+  width: 5, height: 4,
+  xmin: -2, xmax: 3, ymin: -2, ymax: 2,
+  origin-label: $O$,
+  (fn: x => 0.5 * x + 1),
+)
+
+// Values closer to the axes
+#plot(
+  width: 5, height: 4,
+  xmin: -2, xmax: 3, ymin: -2, ymax: 2,
+  xtick-label-offset: 0.04,
+  ytick-label-offset: 0.5mm,
+  (fn: x => 0.5 * x + 1),
+)
+  ```],
+  [
+    #plot(width: 3.5, height: 3, xmin: -2, xmax: 3, ymin: -2, ymax: 2, origin-label: $O$, (fn: x => 0.5 * x + 1))
+    #v(0.5em)
+    #plot(width: 3.5, height: 3, xmin: -2, xmax: 3, ymin: -2, ymax: 2, xtick-label-offset: 0.04, ytick-label-offset: 0.5mm, (fn: x => 0.5 * x + 1))
+  ]
+)
+
+A wider origin label (`"O(0;0)"`) hides a tick value it would cover. All three
+parameters are accepted by `set-plot-defaults`.
+
 #pagebreak()
 
 // =============================================================================
@@ -1218,6 +1254,89 @@ Place a text annotation at a data-coordinate position:
 
 #pagebreak()
 
+== `hermite-spline` - Curve Through Points with Given Slopes
+
+A smooth curve through support points with a prescribed derivative at each one
+(cubic Hermite interpolation): the "sketch the curve knowing $f(a)$ and $f'(a)$"
+exercise, without having to find a formula. Each point is `(x, y, dy/dx)`, with
+strictly increasing `x`. The result is an ordinary function series on
+`[first x, last x]`: it is clipped at the plot edges, redrawn by `zoom` and
+labelled like any other curve. Contributed by Arthur Meyer (\@amjmeyer).
+
+#example-full(
+  [```typst
+#let pts = ((-2, 1, 0), (0, -1, 0), (1, 0, 2), (3, 2, 0))
+#plot(
+  width: 8, height: 5,
+  xmin: -3, xmax: 4, ymin: -2, ymax: 3,
+  hermite-spline(pts, label: $C_f$),
+  scatter(pts.map(p => (p.at(0), p.at(1)))),
+)
+  ```],
+  {
+    let pts = ((-2, 1, 0), (0, -1, 0), (1, 0, 2), (3, 2, 0))
+    plot(
+      width: 8, height: 5,
+      xmin: -3, xmax: 4, ymin: -2, ymax: 3,
+      hermite-spline(pts, label: $C_f$),
+      scatter(pts.map(p => (p.at(0), p.at(1)))),
+    )
+  },
+)
+
+#table(
+  columns: (1.2fr, 0.8fr, 1fr, 2fr),
+  stroke: (x: none, y: 0.3pt + luma(85%)),
+  inset: 6pt,
+  [*Parameter*], [*Type*], [*Default*], [*Description*],
+  [`points`], [array], [—], [`(x, y, dy/dx)` support points, at least 2, strictly increasing `x`],
+  [`stroke`], [stroke], [`blue + 1.2pt`], [Curve stroke],
+  [`samples`], [int], [24], [Minimum samples per segment between two support points],
+  [`label`, `label-pos`, `label-anchor`], [—], [`none`, `0.8`, `auto`], [As for function series],
+)
+
+#pagebreak()
+
+== `tangent-line` - Tangents and Half-Tangents
+
+The tangent $y = m (x - x_0) + y_0$ drawn on $[x_0 - "left", x_0 + "right"]$.
+`left: 0` or `right: 0` gives a half-tangent, at an endpoint of the domain or at
+a corner point. A tangent longer than the window is cut at the plot edges.
+Contributed by Arthur Meyer (\@amjmeyer).
+
+#example-full(
+  [```typst
+#plot(
+  width: 8, height: 5,
+  xmin: -1, xmax: 3, ymin: -1, ymax: 4,
+  (fn: x => x * x, stroke: blue + 1.2pt),
+  tangent-line(1, 1, 2, left: 0.8, right: 0.8, dashed: true),
+  tangent-line(-0.5, 0.25, -1, left: 0, right: 0.6, stroke: red),
+)
+  ```],
+  plot(
+    width: 8, height: 5,
+    xmin: -1, xmax: 3, ymin: -1, ymax: 4,
+    (fn: x => x * x, stroke: blue + 1.2pt),
+    tangent-line(1, 1, 2, left: 0.8, right: 0.8, dashed: true),
+    tangent-line(-0.5, 0.25, -1, left: 0, right: 0.6, stroke: red),
+  ),
+)
+
+#table(
+  columns: (1.2fr, 0.8fr, 1fr, 2fr),
+  stroke: (x: none, y: 0.3pt + luma(85%)),
+  inset: 6pt,
+  [*Parameter*], [*Type*], [*Default*], [*Description*],
+  [`x0`, `y0`, `slope`], [float], [—], [Point of tangency and slope],
+  [`left`, `right`], [float], [`0.5`, `0.5`], [Horizontal extent on each side of `x0` (data units, `>= 0`)],
+  [`stroke`], [stroke], [`luma(100) + 0.6pt`], [Line stroke; a bare colour or thickness is completed from the default],
+  [`dashed`], [bool/str], [`false`], [`true` for a dashed line, or any dash pattern (`"dotted"`, …)],
+  [`label`, `label-pos`, `label-anchor`], [—], [`none`, `0.8`, `auto`], [As for function series],
+)
+
+#pagebreak()
+
 == `riemann-sum` - Riemann Sum Rectangles
 
 Draw left, right, midpoint, lower, or upper Riemann sum rectangles for a function. Use it as a plot item alongside the function curve or `fill-area`.
@@ -1576,7 +1695,10 @@ All parameters are named and optional; series specs are passed positionally. Unk
   [`ytick-labels`], [array/none], [auto], [Custom y tick labels],
   [`xtick-label-step`], [int], [1], [Show x label every N ticks],
   [`ytick-label-step`], [int], [1], [Show y label every N ticks],
+  [`xtick-label-offset`], [float/length], [0.15], [Gap between an x tick and its label (cm, or a length)],
+  [`ytick-label-offset`], [float/length], [0.15], [Gap between a y tick and its label (cm, or a length)],
   [`show-origin`], [bool], [true], [Show "0" at origin],
+  [`origin-label`], [auto/none/str/content], [auto], [Text of the origin label instead of "0" (e.g. `$O$`); `none` hides it],
   [`origin-label-offset`], [array], [(-0.11, -0.11)], [Origin "0" label offset from (0,0) in cm],
   [`origin-label-anchor`], [string], ["north-east"], [Origin "0" label anchor],
   [`origin-leader`], [bool], [true], [Draw a subtle leader line from origin label toward (0,0)],

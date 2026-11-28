@@ -3804,7 +3804,7 @@
 /// #plot(xmin: -1, xmax: 3, ymin: -1, ymax: 4,
 ///   (fn: x => x * x, stroke: blue + 1.2pt),
 ///   tangent-line(1, 1, 2, left: 0.8, right: 0.8, dashed: true),
-///   tangent-line(0, 0, 0, left: 0, right: 0.7, stroke: red),
+///   tangent-line(-0.5, 0.25, -1, left: 0, right: 0.6, stroke: red),
 /// )
 /// ```
 #let tangent-line(

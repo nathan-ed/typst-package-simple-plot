@@ -1,4 +1,4 @@
-#import "@preview/simple-plot:1.1.1": plot
+#import "@preview/simple-plot:1.2.0": plot
 
 #set page(width: auto, height: auto, margin: 0.5cm)
 
