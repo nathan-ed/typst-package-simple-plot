@@ -668,12 +668,12 @@
 /// - origin-leader-stroke (auto, stroke): Origin leader stroke (default: black + 0.6pt)
 /// - origin-leader-gap (auto, float): Gap from origin before leader starts, in cm (default: 0.025)
 /// - origin-leader-end-gap (auto, float): Gap before the label anchor, in cm (default: 0.025)
-/// - tick-label-size (auto, length): Font size for tick labels (default: 0.65em)
+/// - tick-label-size (auto, length): Font size for tick labels, with label-sizing: "plot" (default: 10pt)
 /// - label-bg (auto, color, none): Background painted behind the axis labels
 ///   when a grid line or a curve runs behind them. `none` disables it, which
 ///   is what you want on a coloured page (default: white)
 /// - tick-label-bg (auto, color, none): Same, for the tick labels (default: white)
-/// - axis-label-size (auto, length): Font size for axis labels x/y (default: 0.8em)
+/// - axis-label-size (auto, length): Font size for axis labels x/y, with label-sizing: "plot" (default: 10pt)
 /// - font (auto, str, array): Font applied to every text the plot generates
 ///   (tick labels, axis labels, origin, annotations). Default: document font.
 /// - show-end-ticks (auto, bool): When the max value lands on a tick, keep that
@@ -1886,7 +1886,7 @@
       // Axis labels.
       // Default convention (xlabel-pos / ylabel-pos == "end"):
       //   x  → just above the axis, a little left of the right arrow (anchor SE)
-      //   y  → just left of the axis, a little below the top arrow (anchor NE)
+      //   y  → just right of the axis, a little below the top arrow (anchor NW)
       // This keeps the labels clear of the tick numbers (which sit below / left
       // of the axis), including the end tick at xmax / ymax.
       if xlabel != none {
@@ -3478,7 +3478,7 @@
 ///
 /// Example:
 /// ```typst
-/// (vline: 1.0, stroke: (dash: "dashed") + luma(100) + 0.6pt)
+/// (vline: 1.0, stroke: stroke(paint: luma(100), thickness: 0.6pt, dash: "dashed"))
 /// ```
 #let vline(x0, stroke: luma(100) + 0.6pt, ymin: auto, ymax: auto) = {
   let spec = (vline: x0, stroke: stroke)
@@ -3491,7 +3491,7 @@
 ///
 /// Example:
 /// ```typst
-/// (hline: 0.0, stroke: (dash: "dashed") + luma(100) + 0.6pt)
+/// (hline: 0.0, stroke: stroke(paint: luma(100), thickness: 0.6pt, dash: "dashed"))
 /// ```
 #let hline(y0, stroke: luma(100) + 0.6pt, xmin: auto, xmax: auto) = {
   let spec = (hline: y0, stroke: stroke)

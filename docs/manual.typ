@@ -1,4 +1,4 @@
-#import "@preview/simple-plot:1.2.0": plot, plot-fn, plot-rational, limit-schema, schema-lim, scatter, data, line-plot, func-plot, parametric, fill-closed, fill-area, area-between, riemann-sum, note, vline, hline, volume-of-revolution, solid-of-revolution, zoom, hermite-spline, tangent-line, set-plot-defaults, reset-plot-defaults
+#import "@preview/simple-plot:1.2.1": plot, plot-fn, plot-rational, limit-schema, schema-lim, scatter, data, line-plot, func-plot, parametric, fill-closed, fill-area, area-between, riemann-sum, note, vline, hline, volume-of-revolution, solid-of-revolution, zoom, hermite-spline, tangent-line, set-plot-defaults, reset-plot-defaults
 
 // =============================================================================
 // DOCUMENT SETUP
@@ -89,7 +89,7 @@
   #v(1cm)
   #text(size: 11pt)[
     A lightweight library for creating elegant mathematical plots\
-    Version 1.2.0\
+    Version 1.2.1\
     Nathan Scheinmann
   ]
 ]
@@ -136,7 +136,7 @@
 Import the package in your Typst document:
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot
+#import "@preview/simple-plot:1.2.1": plot
 ```
 
 == Quick Start
@@ -228,13 +228,6 @@ Functions are defined using Typst's `calc` module. Here are the most common math
   radius: 3pt,
   inset: 8pt,
 )[
-  *Important:* When using constants in calculations, use decimal notation (e.g., `2.0` instead of `2`) to avoid type errors. For example:
-
-  - ✓ `x => x * x / 2.0`
-  - ✗ `x => x * x / 2` _(may cause errors)_
-
-  This is because Typst's type system requires consistent float arithmetic.
-
   To draw a function with a hole or discontinuity, return `none` from the function at that point — the line will break without connecting across the gap:
 
   ```typst
@@ -495,7 +488,7 @@ By default, axes extend 0.3 cm beyond the grid on the arrow side, independent of
 
 #example(
   [```typst
-// Default extension (0, 0.5)
+// Default extension (0pt, 0.3cm)
 #plot(
   width: 5, height: 4,
   xmin: -2, xmax: 2, ymin: -2, ymax: 2,
@@ -1189,7 +1182,7 @@ Draw vertical or horizontal reference lines at a fixed coordinate:
 #plot(
   xmin: -3, xmax: 3, ymin: -2, ymax: 4,
   (fn: x => x * x - 1, stroke: blue + 1.5pt),
-  vline(1.0, stroke: red + 0.8pt + (dash: "dashed")),
+  vline(1.0, stroke: stroke(paint: red, thickness: 0.8pt, dash: "dashed")),
   hline(0.0, stroke: gray + 0.8pt),
 )
 ```
@@ -1502,6 +1495,25 @@ Use `axis-y` to revolve around $y = c$ (shifted horizontal axis), or `axis-slope
   ],
 )
 
+=== Hollow Solids
+
+`inner-fn` revolves the region between two curves: the end caps become rings and
+every cross-section a washer, the picture behind $V = pi integral (f^2 - g^2)$.
+
+```typst
+#volume-of-revolution(
+  x => 1.5 + 0.25 * x, inner-fn: x => 0.5 + 0.18 * x,
+  domain: (0.0, 4.0), n-disks: 3, width: 6.5, height: 4.0,
+  label-f: $f$, label-inner: $g$,
+)
+```
+
+#align(center, volume-of-revolution(
+  x => 1.5 + 0.25 * x, inner-fn: x => 0.5 + 0.18 * x,
+  domain: (0.0, 4.0), n-disks: 3, width: 6.5, height: 4.0,
+  label-f: $f$, label-inner: $g$,
+))
+
 === `show-back` and `show-radius-marker`
 
 `show-back: false` hides the dashed back half and bottom profile — useful for side-by-side comparisons. `show-radius-marker: true` draws a vertical dimension marker on the profile (at `radius-marker-x`, default: the left cap):
@@ -1619,13 +1631,13 @@ Override default styles with the `style` parameter:
   [`grid.minor.stroke`], [`luma(230) + 0.3pt`], [Minor grid line style],
   [`ticks.length`], [`0.1`], [Tick mark length (cm)],
   [`ticks.stroke`], [`black + 0.6pt`], [Tick mark style],
-  [`ticks.label-size`], [`0.65em`], [Tick label font size],
+  [`ticks.label-size`], [`10pt`], [Tick label font size (with `label-sizing: "plot"`)],
   [`ticks.label-fill`], [`black`], [Tick label color],
   [`ticks.label-offset`], [`0.15`], [Distance from tick to label],
   [`plot.stroke`], [`blue + 1.2pt`], [Default function stroke],
   [`plot.samples`], [`100`], [Default sample count],
   [`marker.size`], [`0.12`], [Default marker size],
-  [`labels.size`], [`0.8em`], [Axis label font size],
+  [`labels.size`], [`10pt`], [Axis label font size (with `label-sizing: "plot"`)],
   [`labels.fill`], [`black`], [Axis label color],
 )
 
@@ -1669,10 +1681,10 @@ All parameters are named and optional; series specs are passed positionally. Unk
   [`ylabel`], [content], [$y$], [Y-axis label],
   [`xlabel-pos`], [string/array], ["end"], ["end", "center", or (x, y)],
   [`ylabel-pos`], [string/array], ["end"], ["end", "center", or (x, y)],
-  [`xlabel-anchor`], [string], ["north"], [Anchor for x label],
-  [`ylabel-anchor`], [string], ["east"], [Anchor for y label],
-  [`xlabel-offset`], [array], [(0.0, -0.05)], [X label offset (cm)],
-  [`ylabel-offset`], [array], [(-0.05, 0.0)], [Y label offset (cm)],
+  [`xlabel-anchor`], [auto/string], [auto], [Anchor for x label; `auto` = "south-east" at the end of the axis, "north" elsewhere],
+  [`ylabel-anchor`], [auto/string], [auto], [Anchor for y label; `auto` = "north-west" at the end of the axis, "east" elsewhere],
+  [`xlabel-offset`], [array], [(-0.05, 0.08)], [X label offset (cm)],
+  [`ylabel-offset`], [array], [(0.08, -0.05)], [Y label offset (cm)],
   [`axis-x-pos`], [string/float/none], [0], ["bottom", "center", a y-value, or `none` to hide the axis],
   [`axis-y-pos`], [string/float/none], [0], ["left", "center", an x-value, or `none` to hide the axis],
   [`axis-x-extend`], [length/float/array], [(0pt, 0.3cm)], [X-axis extension (left, right); lengths are absolute, bare numbers are data units (legacy)],
@@ -1706,8 +1718,9 @@ All parameters are named and optional; series specs are passed positionally. Unk
   [`origin-leader-gap`], [float], [0.025], [Gap from (0,0) before leader starts (cm)],
   [`origin-leader-end-gap`], [float], [0.025], [Gap before the label anchor (cm)],
   [`unit-label-only`], [bool], [false], [Show only "1" on axes],
-  [`tick-label-size`], [length], [0.65em], [Tick label font size],
-  [`axis-label-size`], [length], [0.8em], [Axis label font size],
+  [`tick-label-size`], [length], [10pt], [Tick label font size, used with `label-sizing: "plot"`],
+  [`axis-label-size`], [length], [10pt], [Axis label font size, used with `label-sizing: "plot"`],
+  [`label-sizing`], [string], ["inherit"], ["inherit": labels take the text size of the surrounding document; "plot": they take `tick-label-size` / `axis-label-size` and follow `scale`],
   [`samples`], [int], [100], [Points evaluated per curve. Raise it for rapidly oscillating functions, lower it to speed up a heavy document; a single curve can override it with its own `samples:` key],
   [`label-bg`], [color/none], [white], [Background painted behind the axis labels where a grid line, a tick mark or a curve runs behind them. `none` turns it off, which is what a coloured page wants],
   [`tick-label-bg`], [color/none], [white], [Same, for tick labels (painted only where a curve crosses them)],
@@ -1754,7 +1767,7 @@ Each plot item is a dictionary with these fields:
   [*Field*], [*Type*], [*Description*],
   [`fn`], [function], [Function to plot: `x => y` (return `none` to create a hole/discontinuity)],
   [`data`], [array], [Data points: `((x1, y1), (x2, y2), ...)`],
-  [`connect`], [bool], [Connect data points with a line (default: `true` for `fn`, `false` for `data`)],
+  [`connect`], [bool], [Connect data points with a line (default: `true`; the `scatter` and `data` helpers set `false`)],
   [`domain`], [array], [Function domain: `(xmin, xmax)`],
   [`samples`], [int], [Number of samples for function (default: 100)],
   [`stroke`], [stroke], [Line style (default: `blue + 1.2pt`)],
@@ -1763,7 +1776,7 @@ Each plot item is a dictionary with these fields:
   [`mark-fill`], [color], [Marker fill color (default: black)],
   [`mark-stroke`], [stroke], [Marker stroke style (default: `black + 0.8pt`)],
   [`label`], [content], [Label text placed near the curve],
-  [`label-pos`], [float], [Position along the curve in \[0, 1\] (default: 1.0)],
+  [`label-pos`], [float], [Position along the curve in \[0, 1\] (default: 1.0 for functions, 0.8 for data)],
   [`label-side`], [string], [Label placement relative to curve: `"above"`, `"below"`, `"left"`, `"right"`, `"above-left"`, etc.],
   [`label-anchor`], [string], [CeTZ anchor override (alternative to `label-side`)],
 )
@@ -1796,7 +1809,7 @@ Each plot item is a dictionary with these fields:
   [`show-dx`], [bool], [false], [Draw a Δx dimension bracket under one rectangle],
   [`dx-rect`], [int/auto], [`auto`], [Rectangle to annotate (0-based); `auto` = middle rectangle],
   [`dx-label`], [content], [`$Delta x$`], [Label displayed inside the bracket],
-  [`show-xi`], [bool], [false], [Draw $x_0, x_1, \ldots, x_n$ at subdivision points],
+  [`show-xi`], [bool], [false], [Draw $x_0, x_1, dots, x_n$ at subdivision points],
   [`xi-labels`], [array/auto], [`auto`], [Custom label array; `auto` = subscripted $x_i$ notation],
   [`xi-show-values`], [bool], [false], [Show numeric x-values instead of $x_i$ notation],
 )
@@ -1813,6 +1826,7 @@ Each plot item is a dictionary with these fields:
   inset: 6pt,
   [*Parameter*], [*Type*], [*Default*], [*Description*],
   [`fn`], [function], [—], [Profile function $f(x)$; the curve that is revolved],
+  [`inner-fn`], [function/none], [`none`], [Inner profile $0 <= g(x) <= f(x)$: the solid is hollow, its cross-sections are washers],
   [`domain`], [array], [`(0.0, 4.0)`], [Interval `(a, b)` — the revolution interval],
   [`n-disks`], [int], [4], [Number of intermediate disk cross-sections to show],
   [`width` / `height`], [length/float], [5.0 / 3.5], [Canvas size — a length or a number in cm],
@@ -1831,9 +1845,13 @@ Each plot item is a dictionary with these fields:
   [`profile-stroke`], [stroke], [`blue + 1.5pt`], [Top profile curve stroke],
   [`disk-color`], [color], [`luma(218)`], [Solid body fill color],
   [`disk-stroke`], [stroke], [`luma(90) + 0.6pt`], [Disk edge stroke],
+  [`inner-stroke`], [stroke/auto], [`auto`], [Inner profile stroke; `auto` = dashed, hidden-line style],
+  [`hole-color`], [color], [`white`], [Fill of the opening at the end caps],
   [`axis-stroke`], [stroke], [`black + 0.7pt`], [Revolution axis stroke],
   [`label-a` / `label-b`], [content], [`$a$` / `$b$`], [Labels at domain endpoints],
   [`label-f`], [content], [`$f$`], [Function label near the profile curve],
+  [`label-inner`], [content/none], [`none`], [Label of the inner profile],
+  [`label-pos`], [float], [0.18], [Where `label-f` and `label-inner` sit along the domain: 0 = $a$, 1 = $b$],
   [`label-y`], [content], [`$y$`], [Label for the coordinate y-axis],
 )
 

@@ -1,6 +1,6 @@
 # simple-plot
 
-[![simple-plot on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._1.2.0-239dad?labelColor=eee)](https://typst.app/universe/package/simple-plot)
+[![simple-plot on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._1.2.1-239dad?labelColor=eee)](https://typst.app/universe/package/simple-plot)
 [![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-simple-plot/blob/8cdec4d36d2cb618a7b3ae18e1d22a9e18a0e6d7/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
@@ -48,7 +48,7 @@ Click on an image to see the source code.
 ## Quick Start
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot
+#import "@preview/simple-plot:1.2.1": plot
 
 #plot(
   xmin: -3, xmax: 3,
@@ -65,7 +65,7 @@ Axis labels default to $x$ and $y$ — no need to set them explicitly.
 ### Plotting Functions
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot
+#import "@preview/simple-plot:1.2.1": plot
 
 // Single function
 #plot(
@@ -87,7 +87,7 @@ Axis labels default to $x$ and $y$ — no need to set them explicitly.
 ### Scatter Plots
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot, data
+#import "@preview/simple-plot:1.2.1": plot, data
 
 #plot(
   xmin: 0, xmax: 10,
@@ -104,7 +104,7 @@ Axis labels default to $x$ and $y$ — no need to set them explicitly.
 ### Line Plots with Markers
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot, line-plot
+#import "@preview/simple-plot:1.2.1": plot, line-plot
 
 #plot(
   xmin: 0, xmax: 10,
@@ -167,7 +167,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 `plot-rational` is a thin wrapper around `plot` with defaults suited to rational-function exercises: centered axes, a visible grid, and one main function curve. Extra positional arguments are forwarded as additional series, so asymptotes and points can be added normally.
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot-rational, hline
+#import "@preview/simple-plot:1.2.1": plot-rational, hline
 
 #plot-rational(
   x => (x + 1) / (x - 2),
@@ -183,7 +183,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 `limit-schema` draws compact schematic behavior near a point `a`. Use finite numbers for one-sided limits, `"+oo"` / `"-oo"` for vertical asymptotic behavior, and `val` for the defined value at the point. `schema-lim` is available as an alias.
 
 ```typst
-#import "@preview/simple-plot:1.2.0": limit-schema
+#import "@preview/simple-plot:1.2.1": limit-schema
 
 #limit-schema(a: 1, left: 4, right: 4)              // removable hole
 #limit-schema(a: 2, left: "+oo", right: "-oo")      // vertical asymptote
@@ -195,7 +195,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 `hermite-spline` draws a smooth curve through support points with a prescribed derivative at each one (cubic Hermite interpolation). This is the usual "sketch a curve knowing f(a) and f'(a) at a few points" exercise, without having to find a formula. Each point is `(x, y, dy/dx)`, with strictly increasing `x`. The result is an ordinary function series on `[first x, last x]`, so it is clipped at the plot edges, redrawn by `zoom` and labelled like any other curve.
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot, hermite-spline, scatter
+#import "@preview/simple-plot:1.2.1": plot, hermite-spline, scatter
 
 #let pts = ((-2, 1, 0), (0, -1, 0), (1, 0, 2), (3, 2, 0))
 #plot(
@@ -218,7 +218,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 `tangent-line(x0, y0, slope)` draws the tangent `y = slope · (x − x0) + y0` on `[x0 − left, x0 + right]`. Use `left: 0` or `right: 0` for a half-tangent (at an endpoint of the domain, or at a corner). A tangent longer than the window is cut at the plot edges.
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot, tangent-line
+#import "@preview/simple-plot:1.2.1": plot, tangent-line
 
 #plot(
   xmin: -1, xmax: 3, ymin: -1, ymax: 4,
@@ -278,8 +278,8 @@ A wider origin label (`"O(0;0)"`) hides a tick value it would cover. `set-plot-d
 | `origin-leader-stroke` | stroke | `black + 0.6pt` | Origin leader stroke |
 | `origin-leader-gap` | float | 0.025 | Gap from (0,0) before the leader starts (cm) |
 | `origin-leader-end-gap` | float | 0.025 | Gap before the label anchor (cm) |
-| `tick-label-size` | length | 0.65em | Tick label font size |
-| `axis-label-size` | length | 0.8em | Axis label (x/y) font size |
+| `tick-label-size` | length | 10pt | Tick label font size, used with `label-sizing: "plot"` |
+| `axis-label-size` | length | 10pt | Axis label (x/y) font size, used with `label-sizing: "plot"` |
 | `samples` | int | 100 | Points evaluated per curve. Raise it for rapidly oscillating functions, lower it to speed up a heavy document. A single curve can override it with its own `samples:` key |
 | `label-bg` | color/none | white | Background painted behind the axis labels where a grid line, a tick mark or a curve runs behind them. `none` turns it off — what you want on a coloured page |
 | `tick-label-bg` | color/none | white | Same, for tick labels (painted only where a curve crosses them) |
@@ -293,7 +293,7 @@ A wider origin label (`"O(0;0)"`) hides a tick value it would cover. `set-plot-d
 ### Axis Label Placement
 
 Labels default to tkz-fct style: $x$ sits just above the axis a little left of the
-right arrow, $y$ sits just left of the axis a little below the top arrow. This keeps
+right arrow, $y$ sits just right of the axis a little below the top arrow. This keeps
 them clear of the tick numbers (which sit below / left of the axis).
 
 | Parameter | Type | Default | Description |
@@ -301,9 +301,9 @@ them clear of the tick numbers (which sit below / left of the axis).
 | `xlabel-pos` | str/array | `"end"` | `"end"`, `"center"`, or `(x, y)` in data coords |
 | `ylabel-pos` | str/array | `"end"` | same |
 | `xlabel-anchor` | str/auto | `auto` | CeTZ anchor; `auto` → `"south-east"` at the right arrow tip |
-| `ylabel-anchor` | str/auto | `auto` | CeTZ anchor; `auto` → `"north-east"` at the top arrow tip |
+| `ylabel-anchor` | str/auto | `auto` | CeTZ anchor; `auto` → `"north-west"` at the top arrow tip |
 | `xlabel-offset` | array | `(-0.05, 0.08)` | Offset `(x, y)` in cm from arrow tip |
-| `ylabel-offset` | array | `(-0.08, -0.05)` | Offset `(x, y)` in cm from arrow tip |
+| `ylabel-offset` | array | `(0.08, -0.05)` | Offset `(x, y)` in cm from arrow tip |
 
 ### Tick Configuration
 
@@ -337,7 +337,7 @@ them clear of the tick numbers (which sit below / left of the axis).
 ## Riemann Sums
 
 ```typst
-#import "@preview/simple-plot:1.2.0": plot, riemann-sum
+#import "@preview/simple-plot:1.2.1": plot, riemann-sum
 
 #plot(
   xmin: 0, xmax: 3, ymin: 0, ymax: 5,
@@ -389,7 +389,7 @@ them clear of the tick numbers (which sit below / left of the axis).
 ## Volume of Revolution
 
 ```typst
-#import "@preview/simple-plot:1.2.0": volume-of-revolution
+#import "@preview/simple-plot:1.2.1": volume-of-revolution
 
 #volume-of-revolution(
   x => calc.sqrt(x),
@@ -506,7 +506,7 @@ drawn.
 ## Setting Global Defaults
 
 ```typst
-#import "@preview/simple-plot:1.2.0": set-plot-defaults, reset-plot-defaults
+#import "@preview/simple-plot:1.2.1": plot, set-plot-defaults, reset-plot-defaults
 
 #set-plot-defaults(width: 6, height: 4, show-grid: "major")
 
@@ -538,6 +538,12 @@ drawn.
 MIT License — see LICENSE file for details.
 
 ## Changelog
+
+### [1.2.1] - 2026-12-21
+
+#### Fixed
+- Manual and API comments: the dashed `vline` / `hline` examples added a dictionary to a stroke, which Typst rejects; they now use `stroke(paint: ..., thickness: ..., dash: "dashed")` ([#20](https://github.com/nathan-ed/typst-package-simple-plot/issues/20))
+- Manual: hollow solids (`inner-fn`) and `label-sizing` are documented, and the defaults of the axis label anchors, offsets and label sizes match the code
 
 ### [1.2.0] - 2026-11-28
 
