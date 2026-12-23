@@ -1376,14 +1376,16 @@ The five methods:
 Turn on the annotation overlays for pedagogical diagrams:
 
 ```typst
-riemann-sum(
-  x => x * x,
-  domain: (0.0, 3.0),
-  n: 6, method: "right",
-  color: blue.lighten(80%),
-  show-points: true,           // dots at evaluation points
-  show-dx: true, dx-rect: 2,   // Δx bracket under rectangle 2
-  show-xi: true,               // x₀ … x₆ labels along the axis
+#plot(xmin: 0, xmax: 3, ymin: 0, ymax: 10,
+  riemann-sum(
+    x => x * x,
+    domain: (0.0, 3.0),
+    n: 6, method: "right",
+    color: blue.lighten(80%),
+    show-points: true,           // dots at evaluation points
+    show-dx: true, dx-rect: 2,   // Δx bracket under rectangle 2
+    show-xi: true,               // x₀ … x₆ labels along the axis
+  ),
 )
 ```
 
@@ -1519,7 +1521,7 @@ every cross-section a washer, the picture behind $V = pi integral (f^2 - g^2)$.
 `show-back: false` hides the dashed back half and bottom profile — useful for side-by-side comparisons. `show-radius-marker: true` draws a vertical dimension marker on the profile (at `radius-marker-x`, default: the left cap):
 
 ```typst
-#volume-of-revolution(fn, domain: ...,
+#volume-of-revolution(x => calc.sqrt(x), domain: (1, 4),
   show-back: false,
   show-radius-marker: true,
   radius-marker-x: 2.0,   // marker at x=2 instead of the left cap
@@ -1532,7 +1534,7 @@ every cross-section a washer, the picture behind $V = pi integral (f^2 - g^2)$.
 The coordinate y-axis is positioned automatically to the left of the solid by default. Use `y-axis-x` to fix it at a specific x-value, `y-axis-offset` to change the automatic gap, and `y-axis-extend` to control how far the axis extends above and below the solid:
 
 ```typst
-#volume-of-revolution(fn, domain: ...,
+#volume-of-revolution(x => calc.sqrt(x), domain: (1, 4),
   show-y-axis: true,
   y-axis-offset: 0.6,           // more gap from the volume
   y-axis-extend: (0.2, 0.5),   // tighter below, more above
@@ -1564,7 +1566,7 @@ Use `set-plot-defaults` to configure defaults for all subsequent plots. Any `plo
 )
 
 // All subsequent plots will use these defaults
-#plot(xmin: -3, xmax: 3, ymin: -2, ymax: 2, ...)
+#plot(xmin: -3, xmax: 3, ymin: -2, ymax: 2, x => calc.sin(x))
 ```
 
 Per-call `style:` arguments are merged on top of the default style, so you can override individual properties without restating the full style.
@@ -1612,7 +1614,7 @@ Override default styles with the `style` parameter:
       fill: white,
     ),
   ),
-  ...
+  (fn: x => calc.sin(x), stroke: aqua + 1pt),
 )
 ```
 
