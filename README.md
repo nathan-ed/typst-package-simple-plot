@@ -320,6 +320,7 @@ them clear of the tick numbers (which sit below / left of the axis).
 ### Function Specification
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 (
   fn: x => ...,           // Required: the function
   stroke: blue + 1.2pt,   // Line style
@@ -543,7 +544,10 @@ MIT License — see LICENSE file for details.
 
 ## Changelog
 
-### [1.2.1] - 2026-12-21
+### [1.2.1] - 2026-12-22
+
+#### Changed
+- Split clipping, drawing primitives and zoom insets into modules without changing the public plot API.
 
 #### Fixed
 - Manual and API comments: the dashed `vline` / `hline` examples added a dictionary to a stroke, which Typst rejects; they now use `stroke(paint: ..., thickness: ..., dash: "dashed")` ([#20](https://github.com/nathan-ed/typst-package-simple-plot/issues/20))
