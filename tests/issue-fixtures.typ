@@ -25,3 +25,26 @@
 
 // 4 — #7: samples is settable for the whole plot, not only per curve.
 #plot(xmin: -5, xmax: 5, samples: 2000, (fn: x => calc.sin(x * 10)))
+
+#pagebreak()
+
+// 5–8 — axis-label backgrounds follow the measured label and its anchor.
+// A conspicuous color lets the pixel checks distinguish the backdrop from
+// the grid, curve, and text without relying on a particular font rendering.
+#let backdrop-base = (
+  xmin: 0, xmax: 4, ymin: 0, ymax: 4,
+  width: 6, height: 4, show-grid: "major",
+  xtick-step: 1, ytick-step: 1,
+  label-bg: rgb("#ff00ff"),
+)
+#plot(..backdrop-base, xlabel: none, ylabel: [hinta (€)], (fn: x => 0.5 * x))
+#pagebreak()
+#plot(..backdrop-base, xlabel: [time (s)], ylabel: none, (fn: x => 0.5 * x))
+#pagebreak()
+#plot(..backdrop-base, xlabel: [A longer custom label], ylabel: none,
+  xlabel-pos: (4.5, 2), xlabel-offset: (0, 0), xlabel-anchor: "east",
+  (fn: x => 0.5 * x))
+#pagebreak()
+#plot(..backdrop-base, xlabel: [time (s)], ylabel: [hinta (€)],
+  xlabel-offset: (2.0, 0.8), ylabel-offset: (0.8, 0.8),
+  (fn: x => 0.5 * x))

@@ -653,10 +653,11 @@
       make-hatch-pattern(style, spacing, stroke-v)
     }
 
+    let content-padding = 2pt
     set-style(
       mark: (fill: black),
       stroke: (cap: "round", join: "round"),
-      content: (padding: 2pt),
+      content: (padding: content-padding),
     )
 
     // Background
@@ -750,6 +751,18 @@
     let est-width(val) = {
       let t = format-number(val)
       if val < 0 { 0.10 + (t.len() - 1) * est-char-w } else { t.len() * est-char-w }
+    }
+    // Box of a label of size (w, h) anchored at point (px, py).
+    let anchor-box(anchor, px, py, w, h) = {
+      if anchor == "south-west" { (px, py, px + w, py + h) }
+      else if anchor == "south-east" { (px - w, py, px, py + h) }
+      else if anchor == "north-west" { (px, py - h, px + w, py) }
+      else if anchor == "north-east" { (px - w, py - h, px, py) }
+      else if anchor == "south" { (px - w / 2, py, px + w / 2, py + h) }
+      else if anchor == "north" { (px - w / 2, py - h, px + w / 2, py) }
+      else if anchor == "east" { (px - w, py - h / 2, px, py + h / 2) }
+      else if anchor == "west" { (px, py - h / 2, px + w, py + h / 2) }
+      else { (px - w / 2, py - h / 2, px + w / 2, py + h / 2) }
     }
     let boxes-overlap(a, b) = {
       a.at(0) < b.at(2) and a.at(2) > b.at(0) and a.at(1) < b.at(3) and a.at(3) > b.at(1)
@@ -1333,18 +1346,20 @@
       // is invisible on a white page but leaves a white rectangle on any other
       // background (issue #10). `bg: none` in the style turns it off outright.
       let grid-on = show-grid == true or show-grid in ("major", "minor", "both")
-      let axis-label-text(label, at: none) = {
+      let axis-label-text(label, at: none, anchor: "center") = {
         let t = apply-font(text(size: s.labels.size, fill: s.labels.fill)[#label])
         let bg = s.labels.at("bg", default: white)
-        // Box around the label position, wide enough for any anchor. It is
-        // the label's own footprint — an axis label is one or two glyphs — not
-        // the generous 1 cm x 0.7 cm rectangle used before, which reached into
-        // the gridded area from well outside it.
+        // Measure the actual backdrop, not a few estimated glyphs. CeTZ places
+        // the anchor on the outer, padded content box, so first locate that box
+        // and then remove its padding to get the painted label's footprint.
         let box-at = if at == none { none } else {
           let (px, py) = at
-          let w = 1.5 * est-char-w
-          let h = 0.8 * est-char-h
-          (px - w, py - h, px + w, py + h)
+          let m = measure(text(top-edge: "cap-height", bottom-edge: "bounds",
+            box(inset: 0.5pt, t)))
+          let pad = content-padding / 1cm
+          let (x1, y1, x2, y2) = anchor-box(anchor, px, py,
+            m.width / 1cm + 2 * pad, m.height / 1cm + 2 * pad)
+          (x1 + pad, y1 + pad, x2 - pad, y2 - pad)
         }
         // The area check keeps the older, more generous footprint: a label
         // sitting near a filled area must not punch a hole in it.
@@ -1537,7 +1552,8 @@
         }
         let x-lbl-anchor = if xlabel-anchor == auto { default-anchor } else { xlabel-anchor }
         let (ox, oy) = xlabel-offset
-        content((lx + ox, ly + oy), axis-label-text(xlabel, at: (lx + ox, ly + oy)), anchor: x-lbl-anchor)
+        let pos = (lx + ox, ly + oy)
+        content(pos, axis-label-text(xlabel, at: pos, anchor: x-lbl-anchor), anchor: x-lbl-anchor)
       }
 
       if ylabel != none {
@@ -1553,7 +1569,8 @@
         }
         let y-lbl-anchor = if ylabel-anchor == auto { default-anchor } else { ylabel-anchor }
         let (ox, oy) = ylabel-offset
-        content((lx + ox, ly + oy), axis-label-text(ylabel, at: (lx + ox, ly + oy)), anchor: y-lbl-anchor)
+        let pos = (lx + ox, ly + oy)
+        content(pos, axis-label-text(ylabel, at: pos, anchor: y-lbl-anchor), anchor: y-lbl-anchor)
       }
     }
 
@@ -2076,19 +2093,6 @@
       // of the grid by its own width (the canvas grows around it), pgfplots-style.
       let vis-y1 = -0.25
       let vis-y2 = height + y-extend.at(1) + 0.35
-
-      // Box of a label of size (w, h) anchored at point (px, py).
-      let anchor-box(anchor, px, py, w, h) = {
-        if anchor == "south-west" { (px, py, px + w, py + h) }
-        else if anchor == "south-east" { (px - w, py, px, py + h) }
-        else if anchor == "north-west" { (px, py - h, px + w, py) }
-        else if anchor == "north-east" { (px - w, py - h, px, py) }
-        else if anchor == "south" { (px - w / 2, py, px + w / 2, py + h) }
-        else if anchor == "north" { (px - w / 2, py - h, px + w / 2, py) }
-        else if anchor == "east" { (px - w, py - h / 2, px, py + h / 2) }
-        else if anchor == "west" { (px, py - h / 2, px + w, py + h / 2) }
-        else { (px - w / 2, py - h / 2, px + w / 2, py + h / 2) }
-      }
 
       let placed-boxes = ()
       for req in label-requests {
