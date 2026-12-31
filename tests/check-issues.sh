@@ -68,5 +68,18 @@ ys = [y for y in range(h) for x in range(0, w, 3) if px[x, y] < 128]
 report(len(ys) > 0 and (max(ys) - min(ys)) > 0.15 * h, "samples (#7)",
        "amplitude tracee sur %d px" % (max(ys) - min(ys) if ys else 0))
 
+# 5–8 — a visible overlap must get the configured label background, while
+# an entirely clear label should remain transparent.
+for page, name, expected in (
+    (5, "y label backdrop", True),
+    (6, "x label backdrop", True),
+    (7, "custom label anchor", True),
+    (8, "clear label backdrop", False),
+):
+    rgb = Image.open("%s/p-%d.png" % (d, page)).convert("RGB")
+    painted = sum(1 for r, g, b in rgb.getdata() if r > 230 and g < 25 and b > 230)
+    report((painted > 20) if expected else painted == 0, name,
+           "%d background pixels" % painted)
+
 raise SystemExit(status)
 PY
